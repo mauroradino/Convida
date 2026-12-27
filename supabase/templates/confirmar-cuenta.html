@@ -32,7 +32,27 @@
 <p style="margin:26px 0 0;font-size:15px;color:#67526f;">Si el bot&oacute;n no funciona, copi&aacute; este enlace en el navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#3a1b45;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
 <p style="margin:18px 0 0;font-size:15px;color:#67526f;">Si no creaste una cuenta en Convid&aacute;, pod&eacute;s ignorar este mensaje.</p>
 </td></tr>
-<tr><td bgcolor="#3a1b45" style="padding:18px 32px;font-family:'Instrument Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#ffffff;">Convid&aacute; pone en contacto a quien tiene comida con quien la necesita, en Mendoza.</td></tr>
+{{ if eq .Data.tipo "individual" }}{{ if ne .Data.rubro "Particular" }}<tr><td bgcolor="#dbe0c3" style="padding:30px 32px 32px;font-family:'Instrument Sans',Helvetica,Arial,sans-serif;font-size:17px;line-height:1.5;color:#3a1b45;">
+<h2 style="margin:0 0 14px;font-family:'Gabarito','Trebuchet MS',Helvetica,Arial,sans-serif;font-size:28px;line-height:1.1;font-weight:900;color:#3a1b45;">Un cartel para tu local</h2>
+<p style="margin:0 0 20px;">Se llama <b>Ac&aacute; convidamos</b> y les cuenta a tus clientes que, cuando te queda comida, la don&aacute;s. Pegalo en la vidriera o al lado de la caja.</p>
+<p style="margin:0 0 20px;text-align:center;"><a href="https://convida-psi.vercel.app/cartel/cartel-aca-convidamos-A4.pdf"><img src="https://convida-psi.vercel.app/cartel/cartel-aca-convidamos.png" width="260" alt="Cartel Ac&aacute; convidamos: cuando nos queda comida, la donamos." style="display:inline-block;width:260px;max-width:100%;height:auto;border:2px solid #3a1b45;border-radius:12px;"></a></p>
+<p style="margin:0 0 20px;">El plato del medio tiene un c&oacute;digo QR. Quien lo escanea entra a Convid&aacute; y puede buscar qui&eacute;n recibe comida cerca. As&iacute; se enteran otros locales.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#3a1b45" style="border-radius:28px;">
+<a href="https://convida-psi.vercel.app/cartel/cartel-aca-convidamos-A4.pdf" style="display:inline-block;padding:15px 30px;font-family:'Instrument Sans',Helvetica,Arial,sans-serif;font-size:18px;line-height:1.2;font-weight:700;color:#ffffff;text-decoration:none;border-radius:28px;">Descargar el cartel</a>
+</td></tr></table>
+<p style="margin:20px 0 0;font-size:15px;">Imprimilo en una hoja A4, en tama&ntilde;o real (100&nbsp;%). Usarlo es opcional: pod&eacute;s donar igual sin el cartel.</p>
+</td></tr>
+{{ end }}{{ end }}{{ if eq .Data.tipo "fundacion" }}<tr><td bgcolor="#dbe0c3" style="padding:30px 32px 32px;font-family:'Instrument Sans',Helvetica,Arial,sans-serif;font-size:17px;line-height:1.5;color:#3a1b45;">
+<h2 style="margin:0 0 14px;font-family:'Gabarito','Trebuchet MS',Helvetica,Arial,sans-serif;font-size:28px;line-height:1.1;font-weight:900;color:#3a1b45;">Una story para tu Instagram</h2>
+<p style="margin:0 0 20px;">Se llama <b>Ac&aacute; recibimos</b> y les cuenta a los locales de tu zona que te pueden donar comida. Publicala cuando hayas confirmado tu cuenta, as&iacute; ya te encuentran en el mapa.</p>
+<p style="margin:0 0 20px;text-align:center;"><a href="https://convida-psi.vercel.app/cartel/story-aca-recibimos.png"><img src="https://convida-psi.vercel.app/cartel/story-aca-recibimos.png" width="220" alt="Story Ac&aacute; recibimos: &iquest;te queda comida? Convidanos." style="display:inline-block;width:220px;max-width:100%;height:auto;border:2px solid #3a1b45;border-radius:12px;"></a></p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#3a1b45" style="border-radius:28px;">
+<a href="https://convida-psi.vercel.app/cartel/story-aca-recibimos.png" style="display:inline-block;padding:15px 30px;font-family:'Instrument Sans',Helvetica,Arial,sans-serif;font-size:18px;line-height:1.2;font-weight:700;color:#ffffff;text-decoration:none;border-radius:28px;">Abrir la story</a>
+</td></tr></table>
+<p style="margin:20px 0 0;">En el celular, abrila, mantenela apretada para guardarla y subila a Instagram.</p>
+<p style="margin:14px 0 0;font-size:15px;">Usarla es opcional: tu ficha funciona igual sin la story.</p>
+</td></tr>
+{{ end }}<tr><td bgcolor="#3a1b45" style="padding:18px 32px;font-family:'Instrument Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#ffffff;">Convid&aacute; pone en contacto a quien tiene comida con quien la necesita, en Mendoza.</td></tr>
 </table>
 </td></tr>
 </table>

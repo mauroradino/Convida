@@ -40,6 +40,11 @@ si el proyecto usa un servicio de correo propio, así que hay dos pasos:
 2. Authentication > Emails > Templates > Confirm sign up: asunto `Confirmá tu cuenta en Convidá`, y en el cuerpo
    pegá todo el archivo.
 
+A quien se registra como individual, salvo con el rubro Particular, ese mismo mail le suma el cartel "Acá convidamos".
+A las fundaciones les suma la story de Instagram "Acá recibimos".
+Las imágenes y el PDF están en `public/cartel/`. Publicá el sitio antes de pegar el mail en Supabase, para que ya existan.
+Si cambia el dominio, hay que cambiar esos enlaces en el mail y también el QR del cartel.
+
 ## Fotos
 
 Van al bucket público `fotos` de Storage, una carpeta por fundación. El navegador las recorta en cuadrado a 512 px
