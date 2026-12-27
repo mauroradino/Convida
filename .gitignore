@@ -1,0 +1,30 @@
+# Dependencias
+node_modules/
+
+# Compilación
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Claves y configuración local. Sólo se sube el ejemplo, que está vacío.
+.env*
+!.env.example
+*.pem
+*.key
+
+# Servicios
+.vercel
+supabase/.branches
+supabase/.temp
+
+# Registros
+*.log
+
+# Sistema y editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
