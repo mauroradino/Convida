@@ -11,7 +11,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--papel); color: var(--berenjena); font: 1.0625rem/1.5 'Instrument Sans Variable', system-ui, sans-serif; }
 main { flex: 1; }
-h1, h2, legend, .marca { font-family: var(--titulo); line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
+h1, h2, legend { font-family: var(--titulo); line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
 h1 { font-size: clamp(2.1rem, 4.5vw, 3rem); font-weight: 800; margin: 0 0 1rem; }
 h2 { font-size: 1.5rem; font-weight: 700; margin: 0 0 .6rem; }
 p { margin: 0 0 .8rem; }
@@ -29,7 +29,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .barra nav a { white-space: nowrap; }
 .barra nav a:not(.boton) { text-decoration: none; padding: .35rem 0; }
 .barra nav a:not(.boton):hover, .barra nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .35em; }
-.barra .marca { font-size: 1.8rem; font-weight: 900; text-decoration: none; }
+.barra .marca { flex: none; }
+.marca img { display: block; width: auto; height: 2.75rem; }
 
 .boton { display: inline-block; border: 2px solid var(--berenjena); border-radius: 999px; background: var(--berenjena); color: #fff; padding: .8rem 1.5rem; font-family: inherit; font-size: 1.0625rem; font-weight: 650; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; }
 .boton:hover { background: #552b64; border-color: #552b64; }
@@ -108,8 +109,9 @@ ul { list-style: none; margin: 0; padding: 0; }
 .leaflet-container .leaflet-popup-content a { color: var(--berenjena); font-weight: 650; margin-top: .4rem; }
 .leaflet-container .leaflet-control-attribution a { color: var(--gris); }
 
-.pie { padding: 1.5rem var(--lado); background: var(--berenjena); color: #fff; }
-.pie p { margin: 0; max-width: 60ch; }
+.pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; padding: 1.5rem var(--lado); background: var(--berenjena); color: #fff; }
+.pie p { margin: 0; max-width: 60ch; flex: 1 1 18rem; }
+.pie img { display: block; flex: none; width: auto; height: 2.75rem; margin-left: auto; }
 
 /* Páginas */
 .hoja { width: 100%; max-width: 70rem; margin: 0 auto; padding: 2.5rem var(--lado) 4rem; }
@@ -213,7 +215,7 @@ input[type=checkbox], input[type=radio] { accent-color: var(--berenjena); width:
   .barra nav { gap: .75rem; font-size: .95rem; }
   .barra nav .boton { padding: .5rem .85rem; font-size: .975rem; }
   .barra { flex-wrap: wrap; gap: .4rem .5rem; }
-  .barra .marca { font-size: 1.45rem; }
+  .marca img { height: 3rem; }
   .tipos { gap: .6rem; }
   .tipos label { padding: 1rem; }
   .tipos b { font-size: 1.25rem; }

@@ -22,7 +22,13 @@ export function Sesion({ children }: { children: ReactNode }) {
     <Contexto.Provider value={perfil}>
       {ES_DEMO && <p className="demo">Modo demo: todas las organizaciones son ficticias.</p>}
       <header className="barra">
-        <Link href="/" className="marca">Convidá</Link>
+        <Link href="/" className="marca">
+          <picture>
+            {/* En el celular va sólo el símbolo, para que el menú entre en un renglón. */}
+            <source media="(max-width: 34rem)" srcSet="/logo-simbolo.svg" width={450} height={450} />
+            <img src="/logo.svg" alt="Convidá" width={1970} height={440} />
+          </picture>
+        </Link>
         <nav aria-label="Principal">
           <Link href="/mapa" aria-current={actual('/mapa')}>Mapa</Link>
           {perfil === null && <>
@@ -36,7 +42,10 @@ export function Sesion({ children }: { children: ReactNode }) {
         </nav>
       </header>
       {children}
-      <footer className="pie"><p>Convidá sólo pone en contacto a quien tiene comida con quien la necesita. No recibe dinero ni interviene en las entregas.</p></footer>
+      <footer className="pie">
+        <p>Convidá sólo pone en contacto a quien tiene comida con quien la necesita. No recibe dinero ni interviene en las entregas.</p>
+        <img src="/logo-damasco.svg" alt="" width={1970} height={440} />
+      </footer>
     </Contexto.Provider>
   );
 }
