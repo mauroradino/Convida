@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Alimentos, Plato } from '@/components/Plato';
+import { FotoPerfil } from '@/components/Foto';
 import { usePerfil } from '@/components/Sesion';
 import { linkWhatsapp, verCelular, type Fundacion, type Perfil } from '@/lib/datos';
 import { repo } from '@/lib/repo';
@@ -31,6 +32,7 @@ export default function Emprendimientos() {
           const nombre = p.emprendimiento || p.nombre;
           return (
             <li key={p.id}>
+              {p.foto && <FotoPerfil foto={p.foto} />}
               <h2>{nombre}</h2>
               <p>{[p.rubro, p.departamento].filter(Boolean).join(' en ')}</p>
               {p.ofrece.length > 0 && <Alimentos lista={p.ofrece} />}

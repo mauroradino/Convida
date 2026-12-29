@@ -47,14 +47,24 @@ Si cambia el dominio, hay que cambiar esos enlaces en el mail y también el QR d
 
 ## Fotos
 
-Van al bucket público `fotos` de Storage, una carpeta por fundación. El navegador las recorta en cuadrado a 512 px
-antes de subirlas, y así también se borran los datos ocultos de la foto, como la ubicación.
+El navegador las redibuja antes de subirlas, y así también se borran los datos ocultos, como la ubicación.
+
+- **De perfil** (organizaciones y locales): bucket público `fotos`, una carpeta por cuenta, en cuadrado a 512 px.
+- **Galería** (sólo organizaciones): bucket público `galeria`, una carpeta por ficha. Los únicos nombres permitidos son
+  `1.jpg` a `6.jpg`, así Supabase no deja pasar de 6. No hay tabla: lo que se borra en Storage deja de verse en la ficha.
+
+## Contraseña
+
+Se cambia en Mis datos, con la contraseña actual. Para que Supabase también la exija, activá "Require current password"
+en la configuración de Authentication. El enlace de "Olvidé mi contraseña" sigue funcionando igual.
 
 ## Administrar (Table Editor de Supabase)
 
 - **Verificar una organización:** tabla `fundaciones`, columna `verificada`. Desde la app nadie puede cambiarla,
   y se pierde si la organización cambia de nombre. Sólo las verificadas ven los datos de los emprendimientos.
 - **Cargar una organización sin cuenta:** agregá una fila con `usuario_id` vacío, con su permiso.
+- **Borrar una foto de una galería:** abrí la ficha en el sitio y copiá el código del final de la dirección
+  (`/fundacion/CÓDIGO`). En Supabase entrá a Storage > `galeria` > la carpeta con ese código, elegí la foto y borrala.
 - Los celulares van con 10 dígitos, sin 0 ni 15.
 
 ## Páginas
@@ -66,7 +76,9 @@ antes de subirlas, y así también se borran los datos ocultos de la foto, como 
 ## Quién ve qué
 
 - Las fichas activas de fundaciones, con su contacto, las ve cualquiera.
-- Un emprendimiento sólo aparece ante fundaciones verificadas, y sólo si marcó que quiere que le escriban.
+- Los locales que eligieron aparecer en el mapa: cualquiera ve nombre del local, rubro, ubicación, foto y qué comida
+  suelen tener. Salen de la función `locales_en_mapa`, que no incluye el nombre de la persona, el celular ni la nota.
+- El contacto de un emprendimiento sólo lo ven las fundaciones verificadas, y sólo si marcó que quiere que le escriban.
 
 Las teselas públicas de OpenStreetMap sirven para poco tráfico. Si crece, cambiá la URL en `components/Mapa.tsx`
 por la de un proveedor como MapTiler o Stadia.

@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { MapaPunto } from '@/components/Mapa';
-import { FotoFundacion } from '@/components/Foto';
+import { FotoPerfil } from '@/components/Foto';
+import { VerGaleria } from '@/components/Galeria';
 import { Alimentos } from '@/components/Plato';
 import { usePerfil } from '@/components/Sesion';
 import { linkWhatsapp, verCelular, type Fundacion } from '@/lib/datos';
@@ -24,7 +25,7 @@ export default function Ficha() {
   return (
     <main>
       <header className="cabecera">
-        <FotoFundacion f={f} />
+        <FotoPerfil foto={f.foto} alimento={f.recibe[0]} />
         <div>
           <Link href="/mapa">Volver al mapa</Link>
           <h1>{f.nombre}</h1>
@@ -53,6 +54,7 @@ export default function Ficha() {
             {f.personas && <div><dt>Cuántos comen ahí</dt><dd>Unas {f.personas.toLocaleString('es-AR')} personas</dd></div>}
             <div><dt>Frío</dt><dd>{f.tiene_frio ? 'Tienen heladera o freezer' : 'No tienen heladera'}</dd></div>
           </dl>
+          <VerGaleria id={f.id} nombre={f.nombre} />
           <h2>Dónde están</h2>
           <p>{f.ubicacion_aproximada ? 'El mapa muestra sólo la zona. Pedí la dirección al escribirles.' : <>{f.direccion}, {f.departamento}. <a href={`https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lng}`} target="_blank" rel="noreferrer">Cómo llegar</a></>}</p>
           <div className="marco"><MapaPunto lat={f.lat} lng={f.lng} alimento={f.recibe[0]} foto={f.foto} aproximada={f.ubicacion_aproximada} /></div>

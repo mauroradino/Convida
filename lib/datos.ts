@@ -1,13 +1,35 @@
 export type Tipo = 'fundacion' | 'individual';
 
+/** Dónde queda algo. Si la ubicación es aproximada no hay dirección, sólo la zona. */
+export interface Ubicacion {
+  departamento: string; direccion: string | null; lat: number; lng: number; ubicacion_aproximada: boolean;
+}
+export type Categoria = 'merendero' | 'comedor' | 'fundacion';
+/** Lo que hay en el mapa: las categorías de organizaciones y los locales. */
+export type Clase = Categoria | 'negocio';
+export const CLASES: Record<Clase, string> = {
+  merendero: 'Merendero', comedor: 'Comedor', fundacion: 'Fundación u organización', negocio: 'Negocio',
+};
+/** Botones para filtrar el mapa. Merenderos y comedores van juntos. */
+export const FILTROS: { nombre: string; clases: Clase[] }[] = [
+  { nombre: 'Merenderos y comedores', clases: ['merendero', 'comedor'] },
+  { nombre: 'Fundaciones', clases: ['fundacion'] }, { nombre: 'Negocios', clases: ['negocio'] },
+];
+export const MAX_GALERIA = 6;
+export interface FotoGaleria { nombre: string; url: string }
+
 export interface Perfil {
   id: string; tipo: Tipo; nombre: string; emprendimiento: string | null;
   rubro: string | null; departamento: string | null; telefono: string | null;
   ofrece: string[]; nota: string | null; visible: boolean;
+  /** Si es true, el local se ve en el mapa. Si no, tampoco se guarda dónde queda. */
+  en_mapa: boolean; direccion: string | null; lat: number | null; lng: number | null; ubicacion_aproximada: boolean;
+  foto: string | null;
 }
-export interface DatosFundacion {
-  nombre: string; descripcion: string; departamento: string; direccion: string | null;
-  lat: number; lng: number; ubicacion_aproximada: boolean; personas: number | null;
+/** Lo que cualquiera puede ver de un local en el mapa. No incluye a la persona ni su teléfono. */
+export interface Local extends Ubicacion { id: string; nombre: string; rubro: string | null; ofrece: string[]; foto: string | null }
+export interface DatosFundacion extends Ubicacion {
+  nombre: string; categoria: Categoria; descripcion: string; personas: number | null;
   recibe: string[]; tiene_frio: boolean; horarios: string | null; contacto: string | null;
   whatsapp: string; email: string | null; instagram: string | null;
 }
@@ -17,8 +39,18 @@ export interface Fundacion extends DatosFundacion {
 export interface Registro {
   email: string; clave: string; tipo: Tipo; nombre: string; emprendimiento?: string | null; rubro?: string | null;
   departamento: string; telefono: string; ofrece?: string[]; nota?: string | null; visible?: boolean;
+  en_mapa?: boolean; direccion?: string | null; lat?: number | null; lng?: number | null; ubicacion_aproximada?: boolean;
   fundacion?: DatosFundacion;
 }
+
+/** Un punto del mapa: una organización que recibe o un local que dona. */
+export interface Lugar extends Ubicacion {
+  id: string; clase: Clase; nombre: string; foto: string | null; alimentos: string[]; rubro: string | null; descripcion: string;
+}
+export const lugarDeFundacion = (f: Fundacion): Lugar => ({
+  ...f, clase: f.categoria ?? 'fundacion', alimentos: f.recibe, rubro: null,
+});
+export const lugarDeLocal = (l: Local): Lugar => ({ ...l, clase: 'negocio', alimentos: l.ofrece, descripcion: l.rubro ?? '' });
 
 /** Departamentos de Mendoza con un punto de referencia para centrar el mapa. */
 export const DEPARTAMENTOS: Record<string, [number, number]> = {
