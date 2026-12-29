@@ -24,7 +24,7 @@ function Pantalla() {
     if (await repo.registrar(r)) setConfirmar(cuenta.email);
     else router.push(rutaVolver(q, tipo === 'fundacion' ? '/mis-datos' : '/mapa'));
   }
-  if (confirmar) return <main className="hoja angosta"><h1>Confirmá tu correo</h1><p>Te mandamos un enlace a <b>{confirmar}</b>. Abrilo para activar la cuenta. Si no aparece, mirá en correo no deseado.</p>{tipo === 'fundacion' && <p>Cuando confirmes, vas a poder sumar la foto de tu organización.</p>}</main>;
+  if (confirmar) return <main className="hoja angosta"><h1>Confirmá tu correo</h1><p>Te mandamos un enlace a <b>{confirmar}</b>. Abrilo para activar la cuenta. Si no aparece, mirá en correo no deseado.</p><p>Cuando confirmes, vas a poder sumar {tipo === 'fundacion' ? 'fotos de tu organización' : 'la foto de tu local'}.</p></main>;
   return (
     <main className="hoja angosta">
       <h1>Crear cuenta</h1>
