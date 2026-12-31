@@ -6,17 +6,33 @@ import { CamposFundacion, CamposIndividual, CambiarClave, Formulario, leerFundac
 import { CargarFoto } from '@/components/Foto';
 import { CargarGaleria } from '@/components/Galeria';
 import { usePerfil } from '@/components/Sesion';
-import type { Fundacion } from '@/lib/datos';
+import type { Fundacion, Perfil } from '@/lib/datos';
 import { repo } from '@/lib/repo';
 
+/** A dónde va quien entra acá sin haber iniciado sesión. */
+const SIN_SESION = '/';
+
 export default function Datos() {
-  const perfil = usePerfil(), router = useRouter();
+  const contexto = usePerfil(), router = useRouter();
+  const [leido, setLeido] = useState<Perfil | null>();
+  const [enlaceVencido, setEnlaceVencido] = useState(false);
+  const perfil = contexto ?? leido;
   const [f, setF] = useState<Fundacion | null>();
   const [error, setError] = useState('');
   const id = perfil?.id, tipo = perfil?.tipo;
   useEffect(() => { if (id && tipo === 'fundacion') repo.miFundacion().then(setF, (e) => setError(e.message)); }, [id, tipo]);
 
-  if (perfil === null) return <main className="hoja angosta"><h1>Ingresá para ver tus datos</h1><Link className="boton" href="/ingresar?volver=/mis-datos">Ingresar</Link></main>;
+  // Recién ingresada la persona, el contexto todavía puede decir que no hay sesión: se confirma antes de sacarla de acá.
+  useEffect(() => {
+    if (contexto !== null) return;
+    // El enlace vencido del mail de confirmación llega acá con #error=…: ahí sí hay que ofrecer ingresar.
+    if (/[#&]error=/.test(location.hash)) { setEnlaceVencido(true); return; }
+    let vigente = true;
+    repo.perfil().then((p) => { if (!vigente) return; setLeido(p); if (!p) router.replace(SIN_SESION); }, (e) => { if (vigente) setError(e.message); });
+    return () => { vigente = false; };
+  }, [contexto, router]);
+
+  if (!perfil && enlaceVencido) return <main className="hoja angosta"><h1>Ingresá para ver tus datos</h1><Link className="boton" href="/ingresar?volver=/mis-datos">Ingresar</Link></main>;
   if (!perfil || (tipo === 'fundacion' && !f)) return <main className="hoja angosta">{error ? <p className="error" role="alert">{error}</p> : <p>Cargando…</p>}</main>;
 
   async function guardar(d: FormData) {
