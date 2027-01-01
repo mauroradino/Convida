@@ -1,4 +1,4 @@
-import { MAX_GALERIA, type Categoria, type Fundacion, type Perfil } from './datos';
+import { DIAS_PARA_CONTESTAR, MAX_GALERIA, PUNTOS, fechaMendoza, puedeSumar, type Categoria, type Estado, type Fundacion, type Perfil } from './datos';
 import type { Repo } from './repo';
 
 // Organizaciones y emprendimientos ficticios para probar la app. Ninguno existe.
@@ -20,17 +20,23 @@ const DONANTES: [string, string, string, string, string[], string, [string | nul
   ['Verdulería El Surco', 'Verdulería', 'Las Heras', 'Raúl (ejemplo)', ['Frutas y verduras'], 'Verdura madura, ideal para cocinar en el día.', ['Calle Ejemplo 88', -32.857, -68.83]],
 ];
 interface Cuenta { email: string; perfil: Perfil }
-interface Base { cuentas: Cuenta[]; sesion: string | null; fundaciones: Fundacion[]; galerias: Record<string, Record<string, string>> }
+// Local, organización, hace cuántos días y estado.
+const DONADAS: [number, number, number, Estado][] = [
+  [1, 1, 0, 'pendiente'], [1, 2, 1, 'confirmada'], [1, 3, 3, 'confirmada'], [1, 2, 45, 'confirmada'], [2, 1, 2, 'pendiente'],
+  [2, 3, 0, 'confirmada'], [2, 3, 40, 'confirmada'], [2, 1, 41, 'confirmada'], [2, 4, 50, 'confirmada'], [3, 1, 0, 'confirmada'], [3, 3, 5, 'rechazada'],
+];
+interface Guardada { id: string; local_id: string; fundacion_id: string; fecha: string; alimentos: string[]; detalle: string | null; foto: string; estado: Estado; creado: number }
+interface Base { donaciones: Guardada[]; cuentas: Cuenta[]; sesion: string | null; fundaciones: Fundacion[]; galerias: Record<string, Record<string, string>> }
 const SIN_MAPA = { en_mapa: false, direccion: null, lat: null, lng: null, ubicacion_aproximada: false };
 
 const inicial = (): Base => ({
   sesion: null,
   cuentas: [
     ...EJEMPLOS.map((e, i): Cuenta => ({ email: `ejemplo${i + 1}@example.org`, perfil: { id: `u${i + 1}`, tipo: 'fundacion', nombre: e[0],
-      emprendimiento: null, rubro: null, departamento: e[2], telefono: `261000000${i + 1}`, ofrece: [], nota: null, visible: false, ...SIN_MAPA, foto: null } })),
+      emprendimiento: null, rubro: null, departamento: e[2], telefono: `261000000${i + 1}`, ofrece: [], nota: null, visible: false, ...SIN_MAPA, foto: null, en_podio: false } })),
     ...DONANTES.map((d, i): Cuenta => ({ email: `emprendimiento${i + 1}@example.org`, perfil: { id: `d${i + 1}`, tipo: 'individual', nombre: d[3],
       emprendimiento: d[0], rubro: d[1], departamento: d[2], telefono: `261000001${i + 1}`, ofrece: d[4], nota: d[5], visible: true,
-      en_mapa: true, direccion: d[6][0], lat: d[6][1], lng: d[6][2], ubicacion_aproximada: !d[6][0], foto: null } })),
+      en_mapa: true, direccion: d[6][0], lat: d[6][1], lng: d[6][2], ubicacion_aproximada: !d[6][0], foto: null, en_podio: true } })),
   ],
   fundaciones: EJEMPLOS.map((e, i) => ({
     id: `f${i + 1}`, usuario_id: `u${i + 1}`, foto: null, nombre: e[0], categoria: CATEGORIA[i], descripcion: e[1], departamento: e[2], direccion: e[3],
@@ -39,9 +45,11 @@ const inicial = (): Base => ({
     verificada: e[10], activa: true,
   })),
   galerias: {},
+  donaciones: DONADAS.map(([l, f, dias, estado], i) => ({ id: `n${i + 1}`, local_id: `d${l}`, fundacion_id: `f${f}`, fecha: fechaMendoza(-dias),
+    alimentos: DONANTES[l - 1][4], detalle: null, foto: '/cartel/cartel-aca-convidamos.png', estado, creado: Date.now() - dias * 864e5 })),
 });
 
-const LLAVE = 'convida-demo-4';
+const LLAVE = 'convida-demo-6';
 let memoria: Base | null = null;
 function leer(): Base {
   if (memoria) return memoria;
@@ -54,6 +62,7 @@ function guardar(sesion = false) {
   if (sesion) oyentes.forEach((f) => f());
 }
 const aTexto = (b: Blob) => new Promise<string>((ok) => { const l = new FileReader(); l.onload = () => ok(String(l.result)); l.readAsDataURL(b); });
+const vencida = (creado: number) => Date.now() - creado >= DIAS_PARA_CONTESTAR * 864e5;
 const nuevoId = () => Math.random().toString(36).slice(2, 10);
 
 export function repoDemo(): Repo {
@@ -69,7 +78,7 @@ export function repoDemo(): Repo {
       b.cuentas.push({ email: r.email, perfil: { id, tipo: r.tipo, nombre: r.nombre, emprendimiento: r.emprendimiento ?? null, rubro: r.rubro ?? null,
         departamento: r.departamento, telefono: r.telefono, ofrece: r.ofrece ?? [], nota: r.nota ?? null, visible: r.visible ?? false,
         en_mapa: r.en_mapa ?? false, direccion: r.direccion ?? null, lat: r.lat ?? null, lng: r.lng ?? null,
-        ubicacion_aproximada: r.ubicacion_aproximada ?? false, foto: null } });
+        ubicacion_aproximada: r.ubicacion_aproximada ?? false, foto: null, en_podio: r.en_podio ?? false } });
       if (r.fundacion) b.fundaciones.push({ ...r.fundacion, id: nuevoId(), usuario_id: id, foto: null, verificada: false, activa: true });
       b.sesion = id; guardar(true);
       return false;
@@ -113,6 +122,40 @@ export function repoDemo(): Repo {
     urlFoto: (foto) => foto,
     async emprendimientos() {
       return mia()?.verificada ? leer().cuentas.map((c) => c.perfil).filter((p) => p.tipo === 'individual' && p.visible) : [];
+    },
+    async donaciones() {
+      const b = leer(), f = mia();
+      return b.donaciones.filter((d) => d.local_id === b.sesion || (f?.verificada && d.fundacion_id === f.id))
+        .sort((x, y) => y.fecha.localeCompare(x.fecha) || y.creado - x.creado)
+        .map(({ local_id, creado, ...d }) => ({ ...d, vencida: vencida(creado), avisada: true,
+          local: b.cuentas.find((c) => c.perfil.id === local_id)!.perfil.emprendimiento!,
+          fundacion: b.fundaciones.find((x) => x.id === d.fundacion_id)!.nombre }));
+    },
+    async cargarDonacion(d) {
+      const b = leer(), p = yo();
+      if (!p || !puedeSumar(p) || !b.fundaciones.some((f) => f.id === d.fundacion_id && f.verificada && f.activa)) throw new Error('Tu cuenta no tiene permiso para hacer esto.');
+      if (b.donaciones.some((x) => x.local_id === p.id && x.fundacion_id === d.fundacion_id && x.fecha === d.fecha)) throw new Error('Ya cargaste una donación a esa organización ese día. Se cuenta una por día.');
+      b.donaciones.push({ ...d, foto: await aTexto(d.foto), id: nuevoId(), local_id: p.id, estado: 'pendiente', creado: Date.now() }); guardar();
+    },
+    async contestarDonacion(id, estado) {
+      const d = leer().donaciones.find((x) => x.id === id && x.fundacion_id === mia()?.id && mia()?.verificada && !vencida(x.creado));
+      if (!d) throw new Error('Esta donación ya no se puede contestar. Actualizá la página.');
+      d.estado = estado; guardar();
+    },
+    async avisar() { return true; }, // en modo demo no sale ningún mail
+    async urlDonacion(foto) { return foto; },
+    async borrarDonacion({ id }) {
+      const b = leer();
+      b.donaciones = b.donaciones.filter((d) => !(d.id === id && d.local_id === b.sesion && d.estado === 'pendiente')); guardar();
+    },
+    async podio(delMes) {
+      const b = leer(), mes = fechaMendoza().slice(0, 7);
+      const lista = b.cuentas.map((c) => c.perfil).filter((p) => p.en_podio && puedeSumar(p)).map((p) => ({
+        nombre: p.emprendimiento!, rubro: p.rubro, departamento: p.departamento, foto: p.foto,
+        puntos: PUNTOS * b.donaciones.filter((d) => d.local_id === p.id && d.estado === 'confirmada' && (!delMes || d.fecha.startsWith(mes))).length,
+      })).filter((p) => p.puntos);
+      return lista.map((p) => ({ ...p, puesto: 1 + lista.filter((x) => x.puntos > p.puntos).length }))
+        .filter((p) => p.puesto <= 10).sort((x, y) => x.puesto - y.puesto || x.nombre.localeCompare(y.nombre));
     },
   };
 }

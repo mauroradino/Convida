@@ -179,6 +179,30 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .galeria img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--berenjena); border-radius: 14px; background: var(--niebla); }
 .cargar-galeria .galeria { margin-bottom: 1rem; }
 
+/* Donaciones y podio */
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.donaciones { margin-bottom: 2.5rem; }
+.donaciones > li { border-top: 2px solid var(--berenjena); padding: 1rem 0 1.25rem; }
+.donaciones h3 { font: 700 1.3rem/1.2 var(--titulo); margin: 0; overflow-wrap: anywhere; }
+.donaciones .celular { margin: .2rem 0 .75rem; }
+.donaciones .alimentos { margin-bottom: .75rem; }
+.donaciones .error { flex-basis: 100%; margin: 0; }
+.estado { color: var(--berenjena); font-weight: 650; }
+.estado.confirmada { color: var(--oliva); }
+.estado.rechazada { color: var(--tomate); }
+.aviso { padding: 1.1rem 1.25rem; border: 2px solid var(--berenjena); border-radius: 20px; background: var(--damasco); }
+.rotulo { font-weight: 600; margin-bottom: .5rem; }
+.entrega img { display: block; width: 9rem; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--berenjena); border-radius: 14px; background: var(--niebla); margin-bottom: .9rem; }
+.podio { list-style: none; margin: 1.5rem 0 2rem; padding: 0; display: grid; gap: .6rem; }
+.podio li { display: flex; align-items: center; gap: 1rem; padding: .8rem 1.1rem; border: 2px solid var(--linea); border-radius: 20px; }
+.podio li[data-puesto="1"] { background: var(--damasco); border-color: var(--berenjena); }
+.podio li[data-puesto="2"], .podio li[data-puesto="3"] { border-color: var(--berenjena); }
+.podio li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.podio h2 { font-size: 1.25rem; margin: 0; }
+.podio p { margin: 0; }
+.podio b { flex: none; }
+.puesto { flex: none; min-width: 1.6rem; font: 900 1.9rem/1 var(--titulo); text-align: center; }
+
 /* Formularios */
 .sin-guardar { position: fixed; z-index: 1000; left: 50%; bottom: 1rem; transform: translateX(-50%); display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: min(38rem, 100% - 2rem); padding: .7rem .8rem .7rem 1.25rem; background: var(--damasco); border: 2px solid var(--berenjena); border-radius: 20px; font-weight: 650; }
 .sin-guardar p { margin: 0; }
@@ -237,7 +261,10 @@ input[type=checkbox], input[type=radio] { accent-color: var(--berenjena); width:
   .cabecera .plato { width: 5.5rem; }
   .cargar-foto { gap: 1rem; }
   .cargar-foto > .plato { width: 5.5rem; height: 5.5rem; }
-  .barra nav { gap: .75rem; font-size: .95rem; }
+  .barra nav { flex-wrap: wrap; gap: 0 .75rem; font-size: .95rem; }
+  .podio li { flex-wrap: wrap; gap: .3rem .8rem; }
+  .podio li > div { flex-basis: 50%; }
+  .podio b { flex-basis: 100%; text-align: right; }
   .barra nav .boton { padding: .5rem .85rem; font-size: .975rem; }
   .barra { flex-wrap: wrap; gap: .4rem .5rem; }
   .marca img { height: 3rem; }

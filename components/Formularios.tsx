@@ -62,7 +62,7 @@ export function celular(d: FormData, k: string) {
   return n;
 }
 
-const Alimentos = ({ name, marcados, label }: { name: string; marcados?: string[]; label: string }) => (
+export const Alimentos = ({ name, marcados, label }: { name: string; marcados?: string[]; label: string }) => (
   <div className="opciones" role="group" aria-label={label}>
     {ALIMENTOS.map((a) => <label key={a}><input type="checkbox" name={name} value={a} defaultChecked={marcados?.includes(a)} /><span><Plato alimento={a} />{a}</span></label>)}
   </div>
@@ -105,19 +105,21 @@ export function CamposIndividual({ p }: { p?: Perfil }) {
           <textarea id={id} aria-describedby={a} name="nota" rows={3} maxLength={400} defaultValue={p?.nota ?? ''} />}</Campo>
         <label className="tilde"><input type="checkbox" name="visible" defaultChecked={p?.visible} />
           <span>Quiero que las fundaciones me puedan escribir<small>Sólo las verificadas ven tu nombre y tu WhatsApp. Si no lo marcás, nadie los ve.</small></span></label>
+        {puedeEnMapa && <label className="tilde"><input type="checkbox" name="en_podio" defaultChecked={p ? p.en_podio : true} />
+          <span>Mostrar mi local en el podio de donaciones<small>Cualquiera ve el nombre del emprendimiento, el rubro, el departamento, la foto y tus puntos. Si lo destildás, sumás igual, pero sólo los ves vos.</small></span></label>}
       </fieldset>
     </>
   );
 }
 export function leerIndividual(d: FormData) {
-  const emprendimiento = opcional(d, 'emprendimiento'), en_mapa = d.get('en_mapa') === 'on';
+  const emprendimiento = opcional(d, 'emprendimiento'), en_mapa = d.get('en_mapa') === 'on', en_podio = d.get('en_podio') === 'on';
   if (en_mapa && !emprendimiento) throw new Error('Para aparecer en el mapa, completá el nombre del emprendimiento.');
   const donde = en_mapa ? leerUbicacion(d)
     : { departamento: texto(d, 'departamento'), direccion: null, lat: null, lng: null, ubicacion_aproximada: false };
   return {
     nombre: texto(d, 'nombre'), emprendimiento, rubro: texto(d, 'rubro'), en_mapa, ...donde,
     telefono: celular(d, 'telefono'), ofrece: d.getAll('ofrece').map(String),
-    nota: opcional(d, 'nota'), visible: d.get('visible') === 'on',
+    nota: opcional(d, 'nota'), visible: d.get('visible') === 'on', en_podio,
   };
 }
 

@@ -25,6 +25,8 @@ export interface Perfil {
   /** Si es true, el local se ve en el mapa. Si no, tampoco se guarda dónde queda. */
   en_mapa: boolean; direccion: string | null; lat: number | null; lng: number | null; ubicacion_aproximada: boolean;
   foto: string | null;
+  /** Si es true, el nombre del local puede salir en el podio público. */
+  en_podio: boolean;
 }
 /** Lo que cualquiera puede ver de un local en el mapa. No incluye a la persona ni su teléfono. */
 export interface Local extends Ubicacion { id: string; nombre: string; rubro: string | null; ofrece: string[]; foto: string | null }
@@ -40,8 +42,31 @@ export interface Registro {
   email: string; clave: string; tipo: Tipo; nombre: string; emprendimiento?: string | null; rubro?: string | null;
   departamento: string; telefono: string; ofrece?: string[]; nota?: string | null; visible?: boolean;
   en_mapa?: boolean; direccion?: string | null; lat?: number | null; lng?: number | null; ubicacion_aproximada?: boolean;
-  fundacion?: DatosFundacion;
+  en_podio?: boolean; fundacion?: DatosFundacion;
 }
+
+export type Estado = 'pendiente' | 'confirmada' | 'rechazada';
+/** Una donación que cargó un local. Suma puntos cuando la organización la confirma. */
+export interface Donacion {
+  id: string; fecha: string; alimentos: string[]; detalle: string | null; estado: Estado;
+  /** Pasaron los días para contestar: ya no se puede cambiar. */
+  vencida: boolean;
+  /** Si ya salió el mail que corresponde a su estado. */
+  avisada: boolean; foto: string; local: string; fundacion_id: string; fundacion: string;
+}
+export interface DonacionNueva { fundacion_id: string; fecha: string; alimentos: string[]; detalle: string | null; foto: Blob }
+export interface PuestoPodio { puesto: number; nombre: string; rubro: string | null; departamento: string | null; foto: string | null; puntos: number }
+/** Los mismos valores están en la base: función podio y políticas de la tabla donaciones. */
+export const PUNTOS = 10;
+export const DIAS_PARA_CARGAR = 7, DIAS_PARA_CONTESTAR = 30;
+/** Sólo los locales con nombre suman puntos. */
+export const puedeSumar = (p: Perfil) => p.tipo === 'individual' && !!p.emprendimiento && p.rubro !== 'Particular';
+/** Fecha de Mendoza como AAAA-MM-DD, corrida la cantidad de días que se pida. */
+export const fechaMendoza = (dias = 0) =>
+  new Date(Date.now() + dias * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Mendoza' });
+export const verFecha = (f: string) =>
+  new Date(`${f}T12:00:00Z`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+export const verPuntos = (n: number) => `${n.toLocaleString('es-AR')} puntos`;
 
 /** Un punto del mapa: una organización que recibe o un local que dona. */
 export interface Lugar extends Ubicacion {

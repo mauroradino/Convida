@@ -6,7 +6,7 @@ import { CamposFundacion, CamposIndividual, CambiarClave, Formulario, leerFundac
 import { CargarFoto } from '@/components/Foto';
 import { CargarGaleria } from '@/components/Galeria';
 import { usePerfil } from '@/components/Sesion';
-import type { Fundacion, Perfil } from '@/lib/datos';
+import { PUNTOS, puedeSumar, type Fundacion, type Perfil } from '@/lib/datos';
 import { repo } from '@/lib/repo';
 
 /** A dónde va quien entra acá sin haber iniciado sesión. */
@@ -46,12 +46,16 @@ export default function Datos() {
     <main className="hoja angosta">
       <h1>Mis datos</h1>
       {f && <p><Link href={`/fundacion/${f.id}`}>Ver mi ficha pública</Link></p>}
+      {puedeSumar(perfil) && <section className="aviso" aria-label="Donaciones">
+        <p><b>¿Donaste comida?</b> Contanos a quién. Cuando te lo confirmen, sumás {PUNTOS} puntos.</p>
+        <Link className="boton" href="/donaciones">Doné</Link>
+      </section>}
       {f ? <>
         <CargarFoto de={{ tabla: 'fundaciones', id: f.id, foto: f.foto }} alimento={f.recibe[0]} ayuda="Se ve en el mapa, en la lista y en tu ficha."
           alCambiar={(foto) => setF((x) => x && { ...x, foto })} />
         <CargarGaleria id={f.id} nombre={f.nombre} />
       </> : <CargarFoto de={{ tabla: 'perfiles', id: perfil.id, foto: perfil.foto }} alimento={perfil.ofrece[0]}
-        ayuda="Se ve en el mapa, si elegiste aparecer, y en la lista que ven las fundaciones verificadas." />}
+        ayuda="Se ve en el mapa y en el podio, si elegiste aparecer, y en la lista que ven las fundaciones verificadas." />}
       <Formulario boton="Guardar cambios" alEnviar={guardar} exito="Cambios guardados.">
         {f ? <><CamposFundacion f={f} />
           <label className="tilde"><input type="checkbox" name="activa" defaultChecked={f.activa} /><span>Mostrar mi ficha en el mapa<small>Destildalo si por un tiempo no pueden recibir comida.</small></span></label></>

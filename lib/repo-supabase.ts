@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { MAX_GALERIA, type Fundacion, type Local, type Perfil } from './datos';
+import { MAX_GALERIA, type Donacion, type Fundacion, type Local, type Perfil, type PuestoPodio } from './datos';
 import type { Repo } from './repo';
 
 const MENSAJES: [RegExp, string][] = [
@@ -12,6 +12,7 @@ const MENSAJES: [RegExp, string][] = [
   [/email rate limit/i, 'Ya se mandaron todos los correos que el servicio permite por hora. Tu cuenta no se creó; probá de nuevo más tarde.'],
   [/rate limit|security purposes/i, 'Hubo demasiados intentos seguidos. Esperá un minuto y probá de nuevo.'],
   [/resource already exists/i, 'Se cruzó con otra foto que se estaba subiendo. Probá de nuevo.'],
+  [/una_por_dia/i, 'Ya cargaste una donación a esa organización ese día. Se cuenta una por día.'],
   [/fetch/i, 'No hay conexión. Revisá internet y probá de nuevo.'],
   [/row-level security/i, 'Tu cuenta no tiene permiso para hacer esto.'],
 ];
@@ -24,6 +25,7 @@ export function repoSupabase(url: string, clave: string): Repo {
   const sb = createClient(url, clave);
   const fotos = sb.storage.from('fotos');
   const galeria = sb.storage.from('galeria');
+  const entregas = sb.storage.from('donaciones');
   // Guardar datos no cambia la sesión, así que hay que avisar aparte para que la app vuelva a leer el perfil.
   const avisos = new Set<() => void>();
   const avisar = () => avisos.forEach((f) => f());
@@ -128,6 +130,45 @@ export function repoSupabase(url: string, clave: string): Repo {
       const { data, error } = await sb.from('perfiles').select('*').eq('tipo', 'individual').eq('visible', true).order('departamento');
       controlar(error);
       return (data ?? []) as Perfil[];
+    },
+    async donaciones() {
+      const { data, error } = await sb.rpc('mis_donaciones');
+      controlar(error);
+      return (data ?? []) as Donacion[];
+    },
+    async cargarDonacion({ foto, ...d }) {
+      const ruta = `${await miId()}/${Date.now()}.jpg`;
+      controlar((await entregas.upload(ruta, foto, { contentType: 'image/jpeg' })).error);
+      const { error } = await sb.from('donaciones').insert({ ...d, foto: ruta });
+      if (error) await entregas.remove([ruta]);
+      controlar(error);
+    },
+    async avisar() {
+      const token = (await sb.auth.getSession()).data.session?.access_token;
+      if (!token) return false;
+      const r = await fetch('/api/avisos', { method: 'POST', headers: { Authorization: `Bearer ${token}` } }).catch(() => null);
+      return !!r?.ok;
+    },
+    async urlDonacion(foto) {
+      const { data, error } = await entregas.createSignedUrl(foto, 3600);
+      controlar(error);
+      return data!.signedUrl;
+    },
+    async contestarDonacion(id, estado) {
+      const { data, error } = await sb.from('donaciones').update({ estado }).eq('id', id).select('id');
+      controlar(error);
+      if (!data?.length) throw new Error('Esta donación ya no se puede contestar. Actualizá la página.');
+    },
+    async borrarDonacion(d) {
+      const { data, error } = await sb.from('donaciones').delete().eq('id', d.id).select('id');
+      controlar(error);
+      if (!data?.length) throw new Error('Ya la contestaron, así que no se puede borrar. Actualizá la página.');
+      await entregas.remove([d.foto]);
+    },
+    async podio(delMes) {
+      const { data, error } = await sb.rpc('podio', { del_mes: delMes });
+      controlar(error);
+      return (data ?? []) as PuestoPodio[];
     },
   };
 }

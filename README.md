@@ -19,7 +19,7 @@ con cualquier contraseña.
 ## Supabase
 
 Las dos variables están en Project Settings > API Keys. Usá la clave publicable, pensada para el navegador: los datos
-los protegen las políticas de cada tabla. La clave secreta no se usa en este proyecto y nunca debe subirse al repo.
+los protegen las políticas de cada tabla. La clave secreta la usa sólo el servidor, para los mails de donaciones, y nunca debe subirse al repo.
 
 Para empezar con un proyecto de Supabase nuevo, ejecutá en orden los archivos de `supabase/migrations/`.
 
@@ -67,14 +67,34 @@ en la configuración de Authentication. El enlace de "Olvidé mi contraseña" si
   (`/fundacion/CÓDIGO`). En Supabase entrá a Storage > `galeria` > la carpeta con ese código, elegí la foto y borrala.
 - Los celulares van con 10 dígitos, sin 0 ni 15.
 
+## Puntos y podio
+
+El local toca "Doné" en Mis datos, elige la organización y suma una foto. La organización que la recibió recibe un mail
+y la confirma o la rechaza en `/donaciones`. Cada confirmada vale 10 puntos. Las reglas están en la base (`0005_donaciones_y_podio.sql`), no sólo en las pantallas:
+
+- Sólo contesta la organización elegida, y sólo si está verificada. El local no puede confirmar ni cambiar lo que cargó.
+- Una donación por día entre el mismo local y la misma organización, cargada hasta 7 días después.
+- La organización tiene 30 días para contestar o corregir su respuesta. Lo que no se contesta no suma.
+- Cada local puede ocultarse del podio en Mis datos. Los registrados antes de esta función arrancan ocultos.
+- Las fotos van al bucket privado `donaciones`: las ven el local, la organización y quien administra.
+- **Anular puntos:** borrá la fila en la tabla `donaciones`. Quitarle la verificación a una organización no borra lo que ya confirmó.
+
+Los mails salen de `app/api/avisos` con Gmail: a la organización cuando se carga una donación, y a `AVISOS_A` con la foto
+adjunta cuando se confirma. Cada uno sale una sola vez; si falla, se reintenta cuando alguna de las partes abre Donaciones.
+Necesitan cuatro variables del servidor (`.env.example`), cargadas en Vercel. Sin ellas todo lo demás funciona.
+
+Aplicá la migración antes de publicar el código.
+
 ## Páginas
 
 - `/`: inicio, explica qué es Convidá (`app/page.tsx`).
 - `/mapa`: la plataforma, con el mapa y la lista (`app/mapa/page.tsx`).
 - `/fundacion/[id]`: ficha con el contacto. `/emprendimientos`: quiénes donan. `/mis-datos`: datos y foto.
+- `/donaciones`: cargarlas o confirmarlas. `/podio`: los locales con más puntos, del mes e histórico.
 
 ## Quién ve qué
 
+- Una donación sólo la ven el local que la cargó y la organización que la recibió. El podio no dice quién recibió.
 - Las fichas activas de fundaciones, con su contacto, las ve cualquiera.
 - Los locales que eligieron aparecer en el mapa: cualquiera ve nombre del local, rubro, ubicación, foto y qué comida
   suelen tener. Salen de la función `locales_en_mapa`, que no incluye el nombre de la persona, el celular ni la nota.

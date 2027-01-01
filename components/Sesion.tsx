@@ -31,12 +31,14 @@ export function Sesion({ children }: { children: ReactNode }) {
         </Link>
         <nav aria-label="Principal">
           <Link href="/mapa" aria-current={actual('/mapa')}>Mapa</Link>
+          <Link href="/podio" aria-current={actual('/podio')}>Podio</Link>
           {perfil === null && <>
             <Link href="/ingresar" aria-current={actual('/ingresar')}>Ingresar</Link>
             <Link href="/registro" className="boton chico">Registrarme</Link>
           </>}
           {perfil && <>
             {perfil.tipo === 'fundacion' && <Link href="/emprendimientos" aria-current={actual('/emprendimientos')}>Quiénes donan</Link>}
+            <Link href="/donaciones" aria-current={actual('/donaciones')}>Donaciones</Link>
             <Link href="/mis-datos" aria-current={actual('/mis-datos')}>Mis datos</Link>
           </>}
         </nav>

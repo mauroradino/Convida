@@ -7,7 +7,7 @@ import { FotoPerfil } from '@/components/Foto';
 import { VerGaleria } from '@/components/Galeria';
 import { Alimentos } from '@/components/Plato';
 import { usePerfil } from '@/components/Sesion';
-import { linkWhatsapp, verCelular, type Fundacion } from '@/lib/datos';
+import { linkWhatsapp, puedeSumar, verCelular, type Fundacion } from '@/lib/datos';
 import { repo } from '@/lib/repo';
 
 export default function Ficha() {
@@ -43,6 +43,7 @@ export default function Ficha() {
             {f.instagram && <div><dt>Instagram</dt><dd><a href={`https://www.instagram.com/${f.instagram}/`} target="_blank" rel="noreferrer">@{f.instagram}</a></dd></div>}
           </dl>
           <p className={f.verificada ? 'sello si' : 'sello'}>{f.verificada ? 'Organización verificada' : 'Sin verificar todavía. Confirmá los datos antes de llevar algo.'}</p>
+          {perfil && puedeSumar(perfil) && f.verificada && f.usuario_id && <Link href={`/donaciones?para=${f.id}`}>Ya les doné: sumar mis puntos</Link>}
           {perfil?.id && perfil.id === f.usuario_id && <Link href="/mis-datos">Editar mi ficha</Link>}
         </aside>
         <div>

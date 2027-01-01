@@ -1,4 +1,4 @@
-import type { DatosFundacion, FotoGaleria, Fundacion, Local, Perfil, Registro } from './datos';
+import type { DatosFundacion, Donacion, DonacionNueva, FotoGaleria, Fundacion, Local, Perfil, PuestoPodio, Registro } from './datos';
 import { repoDemo } from './repo-demo';
 import { repoSupabase } from './repo-supabase';
 
@@ -32,6 +32,17 @@ export interface Repo {
   quitarDeGaleria(fundacion: string, nombre: string): Promise<void>;
   /** Emprendimientos que aceptaron que los contacten. Sólo los ve una fundación verificada. */
   emprendimientos(): Promise<Perfil[]>;
+  /** Las que cargó mi local o, si soy una organización verificada, las que me asignaron. */
+  donaciones(): Promise<Donacion[]>;
+  cargarDonacion(d: DonacionNueva): Promise<void>;
+  /** Pide al servidor los mails que falten de mis donaciones. Devuelve si no quedó ninguno pendiente. */
+  avisar(): Promise<boolean>;
+  urlDonacion(foto: string): Promise<string>;
+  /** Sólo puede contestar la organización que la recibió. */
+  contestarDonacion(id: string, estado: 'confirmada' | 'rechazada'): Promise<void>;
+  /** El local sólo puede borrar las que nadie contestó. */
+  borrarDonacion(d: Donacion): Promise<void>;
+  podio(delMes: boolean): Promise<PuestoPodio[]>;
 }
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
